@@ -178,7 +178,7 @@ def merge_dicts(base, override):
 
     return result
 
-_SECRET_KEYS = {"root_password", "user_password", "password", "command"}
+_SECRET_KEYS = {"root_password", "user_password", "password", "command", "private_key"}
 
 def _redact(obj):
     """Recursively replace known secret keys with *** for safe debug logging."""
@@ -333,7 +333,7 @@ def load_ssh_config(path):
         os.makedirs(LOGS_DIR, exist_ok=True)
         merged_path = os.path.join(LOGS_DIR, "merged_ssh.yaml")
         with open(merged_path, "w") as f:
-            yaml.dump(cfg, f, default_flow_style=False)
+            yaml.dump(_redact(cfg), f, default_flow_style=False)
         _ssh_written = True
 
     return cfg

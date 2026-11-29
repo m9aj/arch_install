@@ -84,6 +84,19 @@ def _configure_client(cfg, username):
         run(f"sudo chmod 644 {path}")
 
     run(f"sudo chown -R {username}:{username} {ssh_dir}")
+
+    env_dir = f"/home/{username}/.config/environment.d"
+    run(f"sudo mkdir -p {env_dir}")
+    _write_root_file(f"{env_dir}/10-ssh-agent.conf", "SSH_AUTH_SOCK=${XDG_RUNTIME_DIR}/gcr/ssh\n")
+    run(f"sudo chown -R {username}:{username} {env_dir}")
+
+    gcr_socket = "/usr/lib/systemd/user/gcr-ssh-agent.socket"
+    if os.path.exists(gcr_socket):
+        wants_dir = f"/home/{username}/.config/systemd/user/sockets.target.wants"
+        run(f"sudo mkdir -p {wants_dir}")
+        run(f"sudo ln -sf {gcr_socket} {wants_dir}/gcr-ssh-agent.socket")
+        run(f"sudo chown -R {username}:{username} /home/{username}/.config/systemd")
+
     logger.info("[ssh] SSH keypair deployed")
 
 

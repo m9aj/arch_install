@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Encrypt sensitive config files with age (passphrase mode).
 
-Files encrypted: secrets.yaml, laptop_ssh.yaml, desktop_ssh.yaml
+Files encrypted: secrets.yaml, laptop.yaml, desktop.yaml, server.yaml
 Outputs:         *.yaml.age alongside each source file
 """
 
@@ -22,6 +22,7 @@ SENSITIVE_FILES = [
     os.path.join(SECRETS_DIR, "secrets.yaml"),
     os.path.join(SSH_DIR, "laptop.yaml"),
     os.path.join(SSH_DIR, "desktop.yaml"),
+    os.path.join(SSH_DIR, "server.yaml"),
     # Legacy fallbacks
     os.path.join(CONFIG_DIR, "secrets.yaml"),
     os.path.join(CONFIG_DIR, "laptop_ssh.yaml"),

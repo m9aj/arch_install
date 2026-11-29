@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Decrypt age-encrypted config files back to plaintext.
 
-Files decrypted: secrets.yaml.age, laptop_ssh.yaml.age, desktop_ssh.yaml.age
+Files decrypted: secrets.yaml.age, laptop.yaml.age, desktop.yaml.age, server.yaml.age
 Outputs:         plaintext *.yaml alongside each .age file
 """
 
@@ -22,6 +22,7 @@ SENSITIVE_AGE_FILES = [
     os.path.join(SECRETS_DIR, "secrets.yaml.age"),
     os.path.join(SSH_DIR, "laptop.yaml.age"),
     os.path.join(SSH_DIR, "desktop.yaml.age"),
+    os.path.join(SSH_DIR, "server.yaml.age"),
     # Legacy fallbacks
     os.path.join(CONFIG_DIR, "secrets.yaml.age"),
     os.path.join(CONFIG_DIR, "laptop_ssh.yaml.age"),
