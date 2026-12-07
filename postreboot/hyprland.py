@@ -1,13 +1,14 @@
 # postreboot/hyprland.py
-# Clones Impasto to a temporary directory, applies patches from assets/hyprland,
-# and runs unattended installation.
+# Reuses ~/Projects/renovatio if present (or clones m9aj/Renovatio), runs ./setup,
+# restores Quickshell settings.json, and generates custom-keybindings.lua.
 
 import os
-import shutil
 from core.desktop import _is_hyprland, is_standalone_hyprland
 from core.logger import logger
 from core.shell import run
 from core.config import PROJECT_ROOT
+
+RENOVATIO_REPO_URL = "https://github.com/m9aj/Renovatio.git"
 
 
 def setup_hyprland(config):
@@ -40,41 +41,39 @@ fi
         run("sudo tee /etc/profile.d/hyprland-autostart.sh > /dev/null", input_data=autostart_content, log_cmd=False)
         run("sudo chmod 755 /etc/profile.d/hyprland-autostart.sh")
 
-    assets_dir = os.path.join(PROJECT_ROOT, "assets", "hyprland")
-    patcher = os.path.join(assets_dir, "patch-impasto.py")
-
-    if not os.path.exists(patcher):
-        logger.warning(f"[HYPRLAND] Impasto patcher not found at {patcher}, skipping setup.")
-        return False
-
-    logger.info("[HYPRLAND] Setting up patched Impasto Hyprland environment...")
-
     # Ensure openssh is adopted by pacman to prevent conflicting file errors on reused @ssh subvolumes
     run("sudo pacman -S --noconfirm --needed --overwrite '/etc/ssh/*' openssh", check=False)
 
-    build_dir = "/tmp/impasto_build"
-    if os.path.exists(build_dir):
-        shutil.rmtree(build_dir)
-    os.makedirs(build_dir, exist_ok=True)
+    repo_dir = f"/home/{user}/Projects/renovatio"
     import getpass
     curr_user = getpass.getuser()
-    if curr_user != user:
-        run(f"sudo chown -R {user}:{user} '{build_dir}'")
-
     prefix = "" if curr_user == user else f"sudo -H -u {user} "
-    try:
-        cmd = (
-            f"{prefix}python3 '{patcher}' "
-            f"--repo '{build_dir}' "
-            f"--unattended"
-        )
-        run(cmd)
-        logger.info("[HYPRLAND] Impasto installation and patching completed successfully.")
-        apply_custom_keybindings(config)
-        return True
-    finally:
-        if os.path.exists(build_dir):
-            shutil.rmtree(build_dir, ignore_errors=True)
+
+    if os.path.isdir(os.path.join(repo_dir, ".git")):
+        logger.info(f"[HYPRLAND] Reusing existing Renovatio repo at {repo_dir}")
+    else:
+        logger.info(f"[HYPRLAND] Cloning Renovatio from {RENOVATIO_REPO_URL} to {repo_dir}...")
+        run(f"{prefix}mkdir -p '{os.path.dirname(repo_dir)}'")
+        run(f"{prefix}git clone '{RENOVATIO_REPO_URL}' '{repo_dir}'")
+
+    logger.info("[HYPRLAND] Running Renovatio unattended setup...")
+    cmd = (
+        f"{prefix}bash -c \"cd '{repo_dir}' && "
+        f"./setup install --skip-system --aur-helper paru --noconfirm\""
+    )
+    run(cmd)
+    logger.info("[HYPRLAND] Renovatio installation completed successfully.")
+
+    settings_src = os.path.join(PROJECT_ROOT, "assets", "hyprland", "settings.json")
+    if os.path.isfile(settings_src):
+        state_dir = f"/home/{user}/.local/state/quickshell"
+        settings_dst = os.path.join(state_dir, "settings.json")
+        logger.info(f"[HYPRLAND] Restoring Quickshell settings to {settings_dst}")
+        run(f"{prefix}mkdir -p '{state_dir}'")
+        run(f"{prefix}cp '{settings_src}' '{settings_dst}'")
+
+    apply_custom_keybindings(config)
+    return True
 
 
 def gnome_to_hyprland_binding(binding_str):

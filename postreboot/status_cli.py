@@ -36,7 +36,7 @@ PHASE2_STEPS = [
     ("themes", "Cursor & wallpaper themes"),
     ("citrix", "Citrix Workspace configuration"),
     ("gnome_setup", "GNOME desktop & dconf configuration"),
-    ("hyprland_setup", "Hyprland / Impasto desktop setup"),
+    ("hyprland_setup", "Hyprland / Renovatio desktop setup"),
 ]
 
 

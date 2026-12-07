@@ -12,7 +12,7 @@ A modular, profile-based Arch Linux installer and post-installation configuratio
 - **Domain-Based Configuration**: Clean inheritance (`config/profiles/base.yaml` + machine overrides: `laptop.yaml`, `desktop.yaml`, `server.yaml`).
 - **Unified Kernel Image (UKI) First**: 100% UKI architecture supporting direct UEFI NVRAM boot, Limine, or systemd-boot with early Nvidia KMS.
 - **Persistent AUR Cache**: Btrfs `@pkg` subvolume (`/var/cache/pacman/pkg`) shared with `paru`/`makepkg`, allowing instant reinstalls without recompilation.
-- **Desktop Environments**: Full automated configuration for **GNOME** (dconf, extensions, keybindings, app grid) and **Hyprland** (Lua configs, Quickshell top bar, Impasto patcher).
+- **Desktop Environments**: Full automated configuration for **GNOME** (dconf, extensions, keybindings, app grid) and **Hyprland** (Lua configs, Quickshell top bar, `m9aj/Renovatio`).
 - **Dotfiles with Chezmoi & Age**: Centrally managed dotfiles (`m9aj/dotfiles`) with hardware display matching, role targeting, and persistent `age` key decryption.
 - **Antigravity AI Integration**: Bundled AI agent skills (`arch-install-pilot`, `hyprland-pilot`, `media-server-pilot`) and synchronization rules automatically deployed to `~/.gemini/config/`.
 - **Idempotent State Engine**: Execution progress tracked in `logs/state.yaml` with atomic saves, step resets, and status inspection.
@@ -117,7 +117,7 @@ arch_install/
 │   ├── aur.py                 # AUR helper bootstrap (paru) & cache-first package installer
 │   ├── features.py            # Dynamic runner for enabled standalone features
 │   ├── gnome.py               # GNOME setup (dconf, extensions, keybindings, app grid, dock)
-│   ├── hyprland.py            # Hyprland setup via Impasto unattended patcher
+│   ├── hyprland.py            # Hyprland setup via m9aj/Renovatio (reuses ~/Projects/renovatio)
 │   ├── dotfiles.py            # Chezmoi dotfiles deployment with age key recovery
 │   ├── user_dirs.py           # XDG user directories & symlinks to persistent storage
 │   ├── system_config.py       # Static /etc/hosts entries and Citrix ICA client configuration
@@ -143,7 +143,7 @@ arch_install/
 │
 ├── assets/                    # Assets and AI skills
 │   ├── gemini/                # Antigravity master rule (GEMINI.md) & AI skills
-│   ├── hyprland/              # Impasto overrides, settings.json, patch-impasto.py
+│   ├── hyprland/              # Quickshell settings.json and Renovatio notes
 │   ├── cursors.zip            # Cursor theme archives
 │   └── limine-wallpaper.jpg   # Limine boot splash
 │
