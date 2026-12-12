@@ -42,3 +42,17 @@ def get_root_partition(config):
     base = config["disk"]["disk_by_id"]
     part_suffix = config["disk"]["root_part"]
     return get_partition(base, part_suffix)
+
+
+def is_root_encrypted(config):
+    return bool(config.get("root", {}).get("encryption", False))
+
+
+def get_luks_name(config):
+    return str(config.get("root", {}).get("luks_name", "cryptroot")).strip() or "cryptroot"
+
+
+def get_root_fs_device(config):
+    if is_root_encrypted(config):
+        return f"/dev/mapper/{get_luks_name(config)}"
+    return get_root_partition(config)

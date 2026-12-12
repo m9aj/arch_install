@@ -39,6 +39,7 @@ core_profiles:
     - efibootmgr
     - dosfstools
     - btrfs-progs
+    - cryptsetup
     - ntfs-3g
     - util-linux
     - age

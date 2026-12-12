@@ -4,7 +4,7 @@ import os
 import re
 import shlex
 from core.shell import run, chroot
-from core.disk import get_root_partition, get_partition
+from core.disk import get_root_partition, get_partition, is_root_encrypted, get_luks_name, get_root_fs_device
 from core.resolver import resolve_system, detect_gpu
 from core.kernel import uki_filename, rebuild_uki
 from core.logger import logger
@@ -94,6 +94,14 @@ def generate_initramfs(config):
     _configure_kernel_install(config)
     _setup_nvidia_kms(config)
 
+    if is_root_encrypted(config):
+        if init == "mkinitcpio":
+            _configure_luks_mkinitcpio()
+        elif init == "dracut":
+            os.makedirs("/mnt/etc/dracut.conf.d", exist_ok=True)
+            with open("/mnt/etc/dracut.conf.d/crypt.conf", "w", encoding="utf-8") as f:
+                f.write('add_dracutmodules+=" crypt "\n')
+
     if init == "mkinitcpio":
         _patch_mkinitcpio_preset_for_uki(config)
     elif init == "dracut":
@@ -102,6 +110,35 @@ def generate_initramfs(config):
         raise ValueError(f"Unsupported init system for UKI: {init!r}")
 
     rebuild_uki(config)
+
+
+def _configure_luks_mkinitcpio():
+    path = "/mnt/etc/mkinitcpio.conf"
+    if not os.path.exists(path):
+        logger.warning(f"{path} not found. Skipping LUKS mkinitcpio HOOKS setup.")
+        return
+
+    with open(path, "r", encoding="utf-8") as f:
+        content = f.read()
+
+    match = re.search(r'^HOOKS=\((.*?)\)', content, re.MULTILINE | re.DOTALL)
+    if not match:
+        logger.warning(f"Could not parse HOOKS in {path}")
+        return
+
+    hooks = match.group(1).split()
+    hooks = [h for h in hooks if h not in ("udev", "keymap", "consolefont", "encrypt", "sd-encrypt", "sd-vconsole", "systemd")]
+
+    base_hooks = ["base", "systemd", "autodetect", "microcode", "modconf", "kms", "keyboard", "sd-vconsole", "block", "sd-encrypt"]
+    remaining = [h for h in hooks if h not in base_hooks]
+    new_hooks_list = base_hooks + remaining
+    new_hooks = " ".join(new_hooks_list)
+
+    span = match.span(1)
+    content = content[:span[0]] + new_hooks + content[span[1]:]
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(content)
+    logger.info(f"Configured systemd/sd-encrypt HOOKS in {path}")
 
 
 def _setup_dracut_pacman_hook(config):
@@ -134,10 +171,25 @@ def _write_kernel_cmdline(config):
     if "rootflags=subvol=@" not in " ".join(params):
         params.append("rootflags=subvol=@")
 
-    uuid_res = run(f"blkid -s UUID -o value {root_part}").stdout.strip()
-    if not uuid_res:
-        raise ValueError(f"Failed to resolve filesystem UUID for root partition: {root_part}")
-    uuid = uuid_res.splitlines()[0]
+    if is_root_encrypted(config):
+        luks_uuid = run(f"blkid -s UUID -o value {root_part}").stdout.strip().splitlines()[0]
+        if not luks_uuid:
+            raise ValueError(f"Failed to resolve LUKS UUID for root partition: {root_part}")
+        fs_dev = get_root_fs_device(config)
+        fs_uuid = run(f"blkid -s UUID -o value {fs_dev}").stdout.strip().splitlines()[0]
+        if not fs_uuid:
+            raise ValueError(f"Failed to resolve filesystem UUID for mapped root: {fs_dev}")
+        luks_name = get_luks_name(config)
+        params = [
+            f"rd.luks.name={luks_uuid}={luks_name}",
+            f"rd.luks.options={luks_uuid}=discard,tpm2-device=auto",
+        ] + params
+        uuid = fs_uuid
+    else:
+        uuid_res = run(f"blkid -s UUID -o value {root_part}").stdout.strip()
+        if not uuid_res:
+            raise ValueError(f"Failed to resolve filesystem UUID for root partition: {root_part}")
+        uuid = uuid_res.splitlines()[0]
 
     os.makedirs("/mnt/etc/kernel", exist_ok=True)
     with open("/mnt/etc/kernel/cmdline", "w", encoding="utf-8") as f:

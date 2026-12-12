@@ -2,7 +2,13 @@
 
 import os
 from core.shell import run, confirm
-from core.disk import get_partition, get_root_partition
+from core.disk import (
+    get_partition,
+    get_root_partition,
+    is_root_encrypted,
+    get_luks_name,
+    get_root_fs_device,
+)
 from core.logger import logger
 
 # ------------------------
@@ -13,11 +19,26 @@ def clean_root(config):
     run("umount -R /mnt || true")
     root_mode = config["root"]["mode"]
 
-    if root_mode == "format":
-        logger.info("Formatting root filesystem")
-        reformat_root(config)
-    elif root_mode == "reuse":
-        logger.info("Reusing root filesystem with subvolume control")
+    if is_root_encrypted(config):
+        luks_name = get_luks_name(config)
+        root_part = get_root_partition(config)
+        if root_mode == "format":
+            logger.info(f"Formatting encrypted LUKS2 root filesystem ({luks_name})")
+            run(f"cryptsetup close {luks_name} 2>/dev/null || true", check=False)
+            confirm(f"This will DELETE all data on {root_part} and create a new LUKS2 container")
+            run(f"cryptsetup luksFormat --type luks2 --pbkdf argon2id {root_part}")
+            run(f"cryptsetup open {root_part} {luks_name}")
+            run(f"mkfs.btrfs -f -L {config['arch']['label']} /dev/mapper/{luks_name}")
+        elif root_mode == "reuse":
+            logger.info(f"Reusing encrypted LUKS2 root filesystem ({luks_name}) with subvolume control")
+            if not os.path.exists(f"/dev/mapper/{luks_name}"):
+                run(f"cryptsetup open {root_part} {luks_name}")
+    else:
+        if root_mode == "format":
+            logger.info("Formatting root filesystem")
+            reformat_root(config)
+        elif root_mode == "reuse":
+            logger.info("Reusing root filesystem with subvolume control")
 
     handle_root_subvolumes(config)
 
@@ -42,10 +63,10 @@ def reformat_root(config):
 # ------------------------
 
 def handle_root_subvolumes(config):
-    root_part = get_root_partition(config)
+    root_dev = get_root_fs_device(config)
     subvols = config["root"].get("subvolumes", [])
     
-    run(f"mount -o subvolid=5 {root_part} /mnt")
+    run(f"mount -o subvolid=5 {root_dev} /mnt")
 
     try:
         for sv in subvols:
@@ -89,7 +110,7 @@ def handle_root_subvolumes(config):
 def mount_subvolumes(config):
     subvols = config["root"]["subvolumes"]
     mount_ops = config["disk"].get("mount_ops_ssd", "")
-    root_part = get_root_partition(config)
+    root_dev = get_root_fs_device(config)
 
     # Sort subvolumes by mount point path length (shortest first) so parent
     # mounts (e.g. /) are mounted before nested child mounts (e.g. /home, /var, /var/log).
@@ -109,7 +130,7 @@ def mount_subvolumes(config):
         if mount_ops:
             opts = f"{opts},{mount_ops}"
 
-        run(f"mount -o {opts} {root_part} {target}")
+        run(f"mount -o {opts} {root_dev} {target}")
 
 # ------------------------
 # Mount and clean EFI partition

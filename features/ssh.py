@@ -90,6 +90,14 @@ def _configure_client(cfg, username):
     _write_root_file(f"{env_dir}/10-ssh-agent.conf", "SSH_AUTH_SOCK=${XDG_RUNTIME_DIR}/gcr/ssh\n")
     run(f"sudo chown -R {username}:{username} {env_dir}")
 
+    profile_script = (
+        'if [ -z "$SSH_AUTH_SOCK" ] && [ -S "${XDG_RUNTIME_DIR}/gcr/ssh" ]; then\n'
+        '    export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR}/gcr/ssh"\n'
+        'fi\n'
+    )
+    _write_root_file("/etc/profile.d/ssh-agent.sh", profile_script)
+    run("sudo chmod 644 /etc/profile.d/ssh-agent.sh")
+
     gcr_socket = "/usr/lib/systemd/user/gcr-ssh-agent.socket"
     if os.path.exists(gcr_socket):
         wants_dir = f"/home/{username}/.config/systemd/user/sockets.target.wants"

@@ -16,6 +16,8 @@ disk:
 
 root:
   mode: reuse                             # format | reuse
+  encryption: false                       # true = LUKS2 on root_part (mapper: cryptroot)
+  luks_name: cryptroot
   subvolumes:
     - name: "@"
       mount: /
@@ -154,6 +156,14 @@ features:
         watermark_scale_factor: 125
         page_cluster: 0
 
+  earlyoom:
+    enabled: true
+    config:
+      min_mem_percent: 10
+      min_swap_percent: 10
+      avoid: "(^|/)(Hyprland|gnome-shell|systemd|sshd|kitty)$"
+      prefer: "(^|/)(firefox|Web Content|Isolated Web Co|chromium|electron|cc1plus|rustc|ld)$"
+
   plymouth:
     enabled: true
     config:
@@ -198,6 +208,12 @@ features:
 
   ananicy:
     enabled: true
+
+  secureboot:
+    enabled: false
+    config:
+      tpm2_unlock: false
+      tpm2_pcrs: "7"
 
 # ==========================================
 # 4. POST-INSTALLATION CONFIGURATION
