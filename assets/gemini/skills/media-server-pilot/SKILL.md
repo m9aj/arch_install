@@ -26,6 +26,7 @@ All interactions with the server occur over SSH from the client machine:
 - **Root Directory:** `~/Projects` (symlinked to `/mnt/Personal/_Ajay/Projects`)
   - **Infrastructure Stack:** `~/Projects/server` (Git repo for Podman quadlets stack)
   - **Custom Projects / Apps:** `~/Projects/projects/<project_name>` and `~/Projects/apps/<app_name>` (Individual app repos/code)
+  - **API Tokens (`chmod 700`):** `~/Projects/API Tokens/` (`.cloudflare_api_token`, `.ha_token`, `.pangolin_api_key` — `chmod 600`, never print contents)
   - **Storage Volumes:**
     - App Data: `/mnt/containers/data`
     - Cloud Sync: `/mnt/containers/cloud`
@@ -144,6 +145,10 @@ Whenever adding a new web service or website (unless explicitly internal-only), 
    ```
 3. **Verify Route:**
    Confirm the resource via `GET /v1/org/aj-homelab/resources` and verify `https://<subdomain>.moganti.us/` responds as expected.
+4. **Apply Geoblocking & Trusted IP Rules:**
+   - Enable `applyRules: true` (`POST /v1/resource/<resourceId>` with `{"applyRules": true}`).
+   - Add US + India geoblocking rules (`PASS COUNTRY US`, `PASS COUNTRY IN`, `DROP COUNTRY_IS_NOT US` — use `PASS`, not `ACCEPT`, so SSO remains active).
+   - If SSO is enabled, also add `ACCEPT IP` rules for trusted IPs (`209.30.247.40`, `99.90.212.206`, `49.37.135.79`).
 
 ### Step 6: Add to Homepage Dashboard (Automatic for Web Services)
 Whenever adding a new web service or website, automatically add it to `/mnt/containers/data/homepage/config/services.yaml` on `media.local` / `media.remote`.
