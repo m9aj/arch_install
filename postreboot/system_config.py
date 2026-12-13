@@ -49,3 +49,32 @@ def apply_static_hosts(config):
 
     run("sudo tee /etc/hosts > /dev/null", input_data=content, log_cmd=False)
     return True
+
+
+def configure_nvidia_cdi_hook(config):
+    """Install a pacman hook to regenerate /etc/cdi/nvidia.yaml on NVIDIA/EGL updates."""
+    if not shutil.which("nvidia-ctk"):
+        return False
+
+    logger.info("Configuring NVIDIA CDI pacman hook")
+    hook_content = """[Trigger]
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Type = Package
+Target = nvidia*
+Target = lib32-nvidia*
+Target = egl-wayland*
+Target = egl-gbm
+Target = egl-x11
+Target = nvidia-container-toolkit
+
+[Action]
+Description = Regenerating NVIDIA CDI specification for Podman...
+When = PostTransaction
+Exec = /usr/bin/nvidia-ctk cdi generate --output=/etc/cdi/nvidia.yaml
+"""
+    run("sudo mkdir -p /etc/pacman.d/hooks")
+    run("sudo tee /etc/pacman.d/hooks/nvidia-cdi.hook > /dev/null", input_data=hook_content, log_cmd=False)
+    run("sudo nvidia-ctk cdi generate --output=/etc/cdi/nvidia.yaml")
+    return True

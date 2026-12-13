@@ -27,6 +27,7 @@ STEPS = [
     ("aur_helper",            aur.install_aur_helper),
     ("features",              features.run_enabled_features),
     ("aur_packages",          aur.install_aur_packages),
+    ("nvidia_cdi_hook",       system_config.configure_nvidia_cdi_hook),
     ("themes",                themes.install_themes),
     ("citrix",                system_config.configure_citrix),
 
