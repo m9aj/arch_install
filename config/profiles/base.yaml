@@ -215,6 +215,11 @@ features:
       tpm2_unlock: false
       tpm2_pcrs: "7"
 
+  vaur:
+    enabled: false
+    config:
+      url: https://vaur.butterfly.so
+
 # ==========================================
 # 4. POST-INSTALLATION CONFIGURATION
 # ==========================================
