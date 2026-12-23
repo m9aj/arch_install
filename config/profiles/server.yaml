@@ -2,9 +2,9 @@
 # Server (hostname: Media) — machine profile configuration.
 
 disk:
-  disk_by_id: nvme-SAMSUNG_MZVLB256HBHQ-000L2_S4DXNF1MC92121
+  disk_by_id: nvme-Sabrent_Rocket_4.0_1TB_03F1079B0E4400624890
   boot_part: -part1
-  root_part: -part2
+  root_part: -part3
 
 root:
   mode: reuse
@@ -19,14 +19,14 @@ root:
 
 additional_mounts:
   - name: personal
-    disk_by_id: nvme-WD_PC_SN740_SDDPTQD-1T00_230802800561
+    disk_by_id: nvme-Sabrent_Rocket_4.0_1TB_03F1079B0E4400624890
     type: ssd
     part: -part2
     mountpoint: /mnt/Personal
   - name: containers
-    disk_by_id: nvme-SAMSUNG_MZVLB256HBHQ-000L2_S4DXNF1MC92121
+    disk_by_id: nvme-Sabrent_Rocket_4.0_1TB_03F1079B0E4400624890
     type: ssd
-    part: -part3
+    part: -part4
     mountpoint: /mnt/containers
   - name: ironwolf
     disk_by_id: ata-ST2000DM006-2DM164_Z4Z974PW
@@ -94,7 +94,8 @@ features:
     enabled: true
 
   antigravity:
-    enabled: false
+    enabled: true
+    mode: server
 
   btrfs_maintenance:
     enabled: true

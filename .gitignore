@@ -10,10 +10,10 @@ TODO
 logs/
 
 # Profile marker files
-laptop
-desktop
-server
-workstation
+/laptop
+/desktop
+/server
+/workstation
 
 # Python
 __pycache__/

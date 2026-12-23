@@ -81,6 +81,7 @@ features:
 
   antigravity:
     enabled: true
+    mode: client
 
   webapps:
     enabled: true

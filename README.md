@@ -248,13 +248,13 @@ User dotfiles are managed via [chezmoi](https://www.chezmoi.io/) backed by `m9aj
 ## Antigravity AI Customizations & Synchronization Policy
 
 AI agent customizations are centralized in `assets/gemini/` and automatically deployed post-reboot:
-- **Workspace Synchronization Rule (`GEMINI.md`)**:
+- **Workspace Synchronization Rule (`GEMINI.md` / `GEMINI.server.md`)**:
   > *Whenever an agent makes modifications to the running machine outside the `arch_install` repository (packages, `/etc/` configs, desktop settings, dotfiles, network hosts), it MUST prompt the user with the option to persist those changes into `arch_install`.*
-- **Automated Deployment (`features/antigravity.py`)**: Automatically links pilot skills and rules into `~/.gemini/config/` and `~/.gemini/antigravity-cli/skills/`.
-- **Pilot Skills**:
-  - `arch-install-pilot`: Subsystem mappings and synchronization rules for installer updates.
-  - `hyprland-pilot`: Hyprland window rules, Lua settings, and Quickshell top bar.
-  - `media-server-pilot`: Container and Podman Quadlet management for the home media server.
+- **Automated Deployment (`features/antigravity.py`)**: Uses `mode: client` (laptop/desktop) or `mode: server` (headless media server) to link `common/` plus `{mode}/` skills and the matching rule file into `~/.gemini/config/`, `~/.gemini/antigravity-cli/skills/`, and `~/.gemini/GEMINI.md`. In `server` mode, it skips `gemini.desktop` and enables `loginctl enable-linger`.
+- **Pilot Skills (`assets/gemini/skills/`)**:
+  - `common/`: Shared across all profiles (`arch-install-pilot`).
+  - `client/`: SSH-based homelab skills for laptop & desktop (`cloudflare-pilot`, `github-pilot`, `hermes-pilot`, `homeassistant-pilot`, `media-server-pilot`).
+  - `server/`: Local-execution homelab skills for `media.remote` (no `ssh media.*`).
 
 ---
 

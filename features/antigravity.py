@@ -37,17 +37,29 @@ def configure(config, feature):
     finally:
         shutil.rmtree(temp_dir, ignore_errors=True)
 
-    deploy_skills(config)
-    deploy_desktop_entry(config)
+    mode = feature.get("mode", "client")
+    deploy_skills(config, mode=mode)
+
+    user = config["system"]["username"]
+    if mode == "server":
+        logger.info(f"[antigravity] Server mode: skipping desktop entry and enabling linger for {user}")
+        run(f"sudo loginctl enable-linger {user}", check=False)
+    else:
+        deploy_desktop_entry(config)
 
 
-def deploy_skills(config):
+def deploy_skills(config, mode="client"):
     user = config["system"]["username"]
     home = f"/home/{user}"
     from core.config import PROJECT_ROOT
-    skills_src = os.path.join(PROJECT_ROOT, "assets", "gemini", "skills")
-    if not os.path.exists(skills_src):
+    skills_root = os.path.join(PROJECT_ROOT, "assets", "gemini", "skills")
+    if not os.path.exists(skills_root):
         return
+
+    source_dirs = [
+        os.path.join(skills_root, "common"),
+        os.path.join(skills_root, mode),
+    ]
 
     dest_dirs = [
         os.path.join(home, ".gemini", "config", "skills"),
@@ -57,27 +69,45 @@ def deploy_skills(config):
     import shutil
     for d in dest_dirs:
         os.makedirs(d, exist_ok=True)
-        for skill_name in os.listdir(skills_src):
-            src_dir = os.path.join(skills_src, skill_name)
-            if os.path.isdir(src_dir):
-                target = os.path.join(d, skill_name)
-                if os.path.islink(target) or os.path.exists(target):
-                    if os.path.islink(target) or os.path.isfile(target):
-                        os.unlink(target)
-                    else:
-                        shutil.rmtree(target)
-                os.symlink(src_dir, target)
-                logger.info(f"[antigravity] Linked skill {skill_name} -> {target}")
+        # Clean up stale symlinks pointing into assets/gemini/skills/
+        for existing in os.listdir(d):
+            target = os.path.join(d, existing)
+            if os.path.islink(target):
+                link_dest = os.readlink(target)
+                if os.path.abspath(os.path.join(d, link_dest)).startswith(os.path.abspath(skills_root) + os.sep):
+                    os.unlink(target)
 
-    # Deploy global GEMINI.md rule
-    rule_src = os.path.join(PROJECT_ROOT, "assets", "gemini", "GEMINI.md")
+        for skills_src in source_dirs:
+            if not os.path.isdir(skills_src):
+                continue
+            for skill_name in sorted(os.listdir(skills_src)):
+                src_dir = os.path.join(skills_src, skill_name)
+                if os.path.isdir(src_dir):
+                    target = os.path.join(d, skill_name)
+                    if os.path.islink(target) or os.path.exists(target):
+                        if os.path.islink(target) or os.path.isfile(target):
+                            os.unlink(target)
+                        else:
+                            shutil.rmtree(target)
+                    os.symlink(src_dir, target)
+                    logger.info(f"[antigravity] Linked skill {skill_name} ({mode}) -> {target}")
+
+    # Deploy global GEMINI.md rule (server uses GEMINI.server.md if present)
+    rule_name = "GEMINI.server.md" if mode == "server" else "GEMINI.md"
+    rule_src = os.path.join(PROJECT_ROOT, "assets", "gemini", rule_name)
+    if not os.path.exists(rule_src):
+        rule_src = os.path.join(PROJECT_ROOT, "assets", "gemini", "GEMINI.md")
+
     if os.path.exists(rule_src):
-        rule_dst = os.path.join(home, ".gemini", "config", "GEMINI.md")
-        os.makedirs(os.path.dirname(rule_dst), exist_ok=True)
-        if os.path.islink(rule_dst) or os.path.exists(rule_dst):
-            os.unlink(rule_dst)
-        os.symlink(rule_src, rule_dst)
-        logger.info(f"[antigravity] Linked rule -> {rule_dst}")
+        for rule_dst in (
+            os.path.join(home, ".gemini", "config", "GEMINI.md"),
+            os.path.join(home, ".gemini", "GEMINI.md"),
+        ):
+            os.makedirs(os.path.dirname(rule_dst), exist_ok=True)
+            if os.path.islink(rule_dst) or os.path.exists(rule_dst):
+                os.unlink(rule_dst)
+            os.symlink(rule_src, rule_dst)
+            logger.info(f"[antigravity] Linked rule {os.path.basename(rule_src)} -> {rule_dst}")
 
     run(f"sudo chown -R {user}:{user} '{home}/.gemini'", check=False)
 

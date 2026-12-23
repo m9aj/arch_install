@@ -2,7 +2,7 @@
 # Desktop (hostname: Titan) — machine profile configuration.
 
 disk:
-  disk_by_id: nvme-Sabrent_Rocket_4.0_1TB_03F1079B0E4400624890
+  disk_by_id: nvme-SAMSUNG_MZVLB256HBHQ-000L2_S4DXNF1MC92121
   boot_part: -part1
   root_part: -part3
 
@@ -16,7 +16,7 @@ root:
 
 additional_mounts:
   - name: personal
-    disk_by_id: nvme-Sabrent_Rocket_4.0_1TB_03F1079B0E4400624890
+    disk_by_id: nvme-SAMSUNG_MZVLB256HBHQ-000L2_S4DXNF1MC92121
     type: ssd
     part: -part2
     mountpoint: /mnt/Personal
@@ -76,6 +76,7 @@ features:
 
   antigravity:
     enabled: true
+    mode: client
 
   webapps:
     enabled: true
