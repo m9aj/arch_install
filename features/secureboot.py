@@ -8,11 +8,11 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from core.disk import get_root_partition, is_root_encrypted
-from core.kernel import uki_filename
+from core.kernel import rebuild_uki, uki_filename
 from core.logger import logger
 from core.shell import run
 
-PACMAN_PACKAGES = ["sbctl"]
+PACMAN_PACKAGES = ["sbctl", "tpm2-tss"]
 AUR_PACKAGES = []
 SERVICES = []
 
@@ -46,6 +46,20 @@ def configure(config, feature):
             "and re-run: ./arch-install feature secureboot"
         )
 
+    cfg = feature.get("config", {})
+    want_tpm2 = cfg.get("tpm2_unlock", False) and is_root_encrypted(config)
+    if want_tpm2:
+        init = config.get("boot", {}).get("init", "mkinitcpio")
+        if init == "dracut":
+            logger.info("[secureboot] Ensuring dracut includes tpm2-tss module")
+            run(
+                "sudo tee /etc/dracut.conf.d/tpm2.conf >/dev/null",
+                input_data='add_dracutmodules+=" tpm2-tss "\n',
+                check=False,
+            )
+        logger.info(f"[secureboot] Rebuilding UKI ({init}) with TPM2 support before signing")
+        rebuild_uki(config)
+
     uki_name = uki_filename(config)
     candidates = [
         f"/efi/EFI/Linux/{uki_name}",
@@ -58,8 +72,7 @@ def configure(config, feature):
             logger.info(f"[secureboot] Signing {path}")
             run(f"sudo sbctl sign -s {shlex.quote(path)}", check=False)
 
-    cfg = feature.get("config", {})
-    if cfg.get("tpm2_unlock", False) and is_root_encrypted(config):
+    if want_tpm2:
         if not os.path.exists("/dev/tpmrm0"):
             logger.warning("[secureboot] /dev/tpmrm0 not found; skipping TPM2 LUKS enrollment")
             return

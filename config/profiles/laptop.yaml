@@ -7,7 +7,7 @@ disk:
   root_part: -part3
 
 root:
-  mode: format
+  mode: reuse
   encryption: true
   luks_name: cryptroot
   subvolumes:

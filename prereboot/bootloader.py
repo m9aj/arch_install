@@ -100,7 +100,7 @@ def generate_initramfs(config):
         elif init == "dracut":
             os.makedirs("/mnt/etc/dracut.conf.d", exist_ok=True)
             with open("/mnt/etc/dracut.conf.d/crypt.conf", "w", encoding="utf-8") as f:
-                f.write('add_dracutmodules+=" crypt "\n')
+                f.write('add_dracutmodules+=" crypt tpm2-tss "\n')
 
     if init == "mkinitcpio":
         _patch_mkinitcpio_preset_for_uki(config)
