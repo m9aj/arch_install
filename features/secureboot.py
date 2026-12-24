@@ -12,7 +12,7 @@ from core.kernel import rebuild_uki, uki_filename
 from core.logger import logger
 from core.shell import run
 
-PACMAN_PACKAGES = ["sbctl", "tpm2-tss"]
+PACMAN_PACKAGES = ["sbctl", "tpm2-tss", "tpm2-tools"]
 AUR_PACKAGES = []
 SERVICES = []
 
