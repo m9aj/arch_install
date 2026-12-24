@@ -35,6 +35,19 @@ def setup_dotfiles(config):
     if curr_user != user:
         run(f"sudo chown -R {user}:{user} '{chezmoi_cfg_dir}'")
 
+    # Ensure persistent State/ target directories exist so chezmoi symlinks never dangle
+    data_root = config.get("postconfig", {}).get("user_dirs", {}).get("parent") or "/mnt/data"
+    if os.path.exists(data_root):
+        for rel in (
+            "State/profiles/firefox-profile",
+            "State/profiles/zen-profile",
+            "State/profiles/firefoxpwa-profile",
+            "State/profiles/gemini-profile",
+            "State/appimages",
+        ):
+            target_dir = os.path.join(data_root, rel)
+            os.makedirs(target_dir, exist_ok=True)
+
     prefix = "" if curr_user == user else f"sudo -H -u {user} "
     logger.info(f"Initializing and applying dotfiles with chezmoi from {source_dir}")
     run(f"{prefix}chezmoi init --source '{source_dir}'")
