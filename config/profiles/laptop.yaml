@@ -18,11 +18,11 @@ root:
       reuse: yes
 
 additional_mounts:
-  - name: personal
+  - name: data
     disk_by_id: nvme-addlink_M.2_PCIE_G3x4_NVMe_C1D307020D0900995114
     type: ssd
     part: -part2
-    mountpoint: /mnt/Personal
+    mountpoint: /mnt/Data
 
 system:
   hostname: Io

@@ -15,11 +15,11 @@ root:
       reuse: no
 
 additional_mounts:
-  - name: personal
+  - name: data
     disk_by_id: nvme-SAMSUNG_MZVLB256HBHQ-000L2_S4DXNF1MC92121
     type: ssd
     part: -part2
-    mountpoint: /mnt/Personal
+    mountpoint: /mnt/Data
 
 system:
   hostname: Titan

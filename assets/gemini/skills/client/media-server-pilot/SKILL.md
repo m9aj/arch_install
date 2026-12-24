@@ -23,7 +23,7 @@ All interactions with the server occur over SSH from the client machine:
 - **Remote / Off-LAN Host:** `media.remote` (`100.100.1.1` via Tailscale)
 - **Pangolin VPS Host:** `pangolin` (`root@66.212.18.202`, configured in `~/.ssh/config`) for external reverse proxy routing (`*.moganti.us`)
 - **User:** `ajay`
-- **Root Directory:** `~/Projects` (symlinked to `/mnt/Personal/_Ajay/Projects`)
+- **Root Directory:** `~/Projects` (symlinked to `/mnt/Data/_Ajay/Projects`)
   - **Infrastructure Stack:** `~/Projects/server` (Git repo for Podman quadlets stack)
   - **Custom Projects / Apps:** `~/Projects/projects/<project_name>` and `~/Projects/apps/<app_name>` (Individual app repos/code)
   - **API Tokens (`chmod 700`):** `~/Projects/API Tokens/` (`.cloudflare_api_token`, `.ha_token`, `.pangolin_api_key` — `chmod 600`, never print contents)
@@ -231,6 +231,6 @@ Projects in `~/Projects/projects/` (e.g. `census_calc`, `gemma_chat`, `medical_r
 | **Inspect Container Logs** | `ssh media.local "podman logs --tail 50 <service>"` |
 | **Restart Service** | `ssh media.local "systemctl --user restart <service>"` |
 | **Check Firewall Ports** | `ssh media.local "sudo firewall-cmd --list-ports"` |
-| **Check Disk Storage** | `ssh media.local "df -h /mnt/containers /mnt/Personal"` |
+| **Check Disk Storage** | `ssh media.local "df -h /mnt/containers /mnt/Data"` |
 | **Inspect Homepage Config** | `ssh media.local "cat /mnt/containers/data/homepage/config/services.yaml"` |
 | **List Pangolin Resources** | `ssh pangolin 'KEY=$(cat /root/.pangolin_api_key); podman exec -i pangolin curl -s -H "Authorization: Bearer $KEY" http://127.0.0.1:3003/v1/org/aj-homelab/resources'` |

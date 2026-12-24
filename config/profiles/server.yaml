@@ -18,11 +18,11 @@ root:
       reuse: yes
 
 additional_mounts:
-  - name: personal
+  - name: data
     disk_by_id: nvme-Sabrent_Rocket_4.0_1TB_03F1079B0E4400624890
     type: ssd
     part: -part2
-    mountpoint: /mnt/Personal
+    mountpoint: /mnt/Data
   - name: containers
     disk_by_id: nvme-Sabrent_Rocket_4.0_1TB_03F1079B0E4400624890
     type: ssd
