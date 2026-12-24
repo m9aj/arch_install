@@ -82,6 +82,7 @@ post_profiles:
       - xdg-user-dirs-gtk
       - gnome-keyring
       - gnome-shell-extensions
+      - gnome-extensions-app
       - gdm
       - gnome-console
       - nautilus
