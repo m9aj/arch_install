@@ -56,7 +56,7 @@ def confirm(msg):
 # -----------------------------------------------------------------------------
 # Main Subprocess Runner
 # -----------------------------------------------------------------------------
-def run(cmd, check=True, env=None, cwd=None, timeout=None, log_cmd=True, input_data=None):
+def run(cmd, check=True, env=None, cwd=None, timeout=None, log_cmd=True, input_data=None, interactive=False):
     if log_cmd:
         logger.info(f"[CMD] {cmd}")
     else:
@@ -71,6 +71,19 @@ def run(cmd, check=True, env=None, cwd=None, timeout=None, log_cmd=True, input_d
     if env:
         actual_env = os.environ.copy()
         actual_env.update({k: str(v) for k, v in env.items()})
+
+    if interactive:
+        proc = subprocess.run(
+            cmd,
+            shell=True,
+            executable="/bin/bash",
+            env=actual_env,
+            cwd=cwd,
+            timeout=timeout,
+        )
+        if check and proc.returncode != 0:
+            raise CommandError(cmd, proc.returncode)
+        return Result("", "", proc.returncode)
 
     process = subprocess.Popen(
         cmd,

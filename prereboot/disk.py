@@ -26,13 +26,13 @@ def clean_root(config):
             logger.info(f"Formatting encrypted LUKS2 root filesystem ({luks_name})")
             run(f"cryptsetup close {luks_name} 2>/dev/null || true", check=False)
             confirm(f"This will DELETE all data on {root_part} and create a new LUKS2 container")
-            run(f"cryptsetup luksFormat --type luks2 --pbkdf argon2id {root_part}")
-            run(f"cryptsetup open {root_part} {luks_name}")
+            run(f"cryptsetup luksFormat -q --type luks2 --pbkdf argon2id {root_part}", interactive=True)
+            run(f"cryptsetup open {root_part} {luks_name}", interactive=True)
             run(f"mkfs.btrfs -f -L {config['arch']['label']} /dev/mapper/{luks_name}")
         elif root_mode == "reuse":
             logger.info(f"Reusing encrypted LUKS2 root filesystem ({luks_name}) with subvolume control")
             if not os.path.exists(f"/dev/mapper/{luks_name}"):
-                run(f"cryptsetup open {root_part} {luks_name}")
+                run(f"cryptsetup open {root_part} {luks_name}", interactive=True)
     else:
         if root_mode == "format":
             logger.info("Formatting root filesystem")

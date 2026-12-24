@@ -70,7 +70,7 @@ def add_custom_fstab_entries(config):
                             kf.write(os.urandom(64))
                         os.chmod(keyfile_mnt, 0o400)
                         logger.info(f"Enrolling keyfile onto {device} (enter passphrase for {luks_name})")
-                        run(f"cryptsetup luksAddKey {shlex.quote(device)} {shlex.quote(keyfile_mnt)}")
+                        run(f"cryptsetup luksAddKey {shlex.quote(device)} {shlex.quote(keyfile_mnt)}", interactive=True)
                     crypttab_key = keyfile_rel
                 else:
                     crypttab_key = "none"

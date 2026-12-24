@@ -74,4 +74,5 @@ def configure(config, feature):
                 f"sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs={shlex.quote(pcrs)} "
                 f"{shlex.quote(root_part)}",
                 check=False,
+                interactive=True,
             )
