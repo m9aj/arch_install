@@ -91,6 +91,14 @@ def boot_profile(config):
     init = boot_cfg.get("init", "mkinitcpio")
     core_pkgs += INIT_PACKAGES.get(init, [])
 
+    # Include TPM2 userspace tools in Phase 1 when root is encrypted so the
+    # initial UKI can bundle tpm2-tss (dracut requires the tpm2 binary).
+    if config.get("root", {}).get("encryption", False):
+        if "tpm2-tss" not in core_pkgs:
+            core_pkgs.append("tpm2-tss")
+        if init == "dracut" and "tpm2-tools" not in core_pkgs:
+            core_pkgs.append("tpm2-tools")
+
     # bootloader
     bootloader = boot_cfg.get("bootloader", "systemd-boot")
     bl_profile = BOOTLOADER_CFG.get(bootloader, {})

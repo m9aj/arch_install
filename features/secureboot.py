@@ -79,13 +79,18 @@ def configure(config, feature):
         root_part = get_root_partition(config)
         pcrs = str(cfg.get("tpm2_pcrs", "7"))
         res = run(f"sudo systemd-cryptenroll {shlex.quote(root_part)}", check=False)
-        if "tpm2" in (res.stdout or "").lower():
-            logger.info(f"[secureboot] TPM2 already enrolled on {root_part}")
-        else:
-            logger.info(f"[secureboot] Enrolling TPM2 (PCR {pcrs}) on {root_part}")
-            run(
-                f"sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs={shlex.quote(pcrs)} "
-                f"{shlex.quote(root_part)}",
-                check=False,
-                interactive=True,
+        has_tpm2 = "tpm2" in (res.stdout or "").lower()
+        wipe_flag = "--wipe-slot=tpm2 " if has_tpm2 else ""
+        action = "Re-sealing" if has_tpm2 else "Enrolling"
+        logger.info(f"[secureboot] {action} TPM2 (PCR {pcrs}) on {root_part}")
+        run(
+            f"sudo systemd-cryptenroll {wipe_flag}--tpm2-device=auto --tpm2-pcrs={shlex.quote(pcrs)} "
+            f"{shlex.quote(root_part)}",
+            check=False,
+            interactive=True,
+        )
+        if not secure_boot:
+            logger.warning(
+                "[secureboot] Secure Boot is currently disabled. After enabling Secure Boot in BIOS, "
+                "re-run: ./arch-install feature secureboot (to re-seal TPM2 to the new PCR 7 value)."
             )
