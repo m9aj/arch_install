@@ -1,7 +1,7 @@
 # preinstall/archinstall.py
 
 from core.shell import run, chroot
-from core.disk import get_partition
+from core.disk import get_partition, is_root_encrypted
 from core.resolver import resolve_system
 from core.logger import logger
 import os
@@ -55,8 +55,41 @@ def add_custom_fstab_entries(config):
             
             # Resolve UUID for the device
             uuid_res = run(f"blkid -s UUID -o value {device}", check=False)
-            if uuid_res.returncode == 0 and uuid_res.stdout.strip():
-                dev_spec = f"UUID={uuid_res.stdout.strip()}"
+            dev_uuid = uuid_res.stdout.strip() if uuid_res.returncode == 0 else ""
+
+            if m.get("encryption"):
+                luks_name = str(m.get("luks_name") or f"crypt{m['name']}").strip()
+                keyfile_rel = f"/etc/cryptkeys/{luks_name}.key"
+                keyfile_mnt = f"/mnt{keyfile_rel}"
+
+                if is_root_encrypted(config):
+                    os.makedirs("/mnt/etc/cryptkeys", mode=0o700, exist_ok=True)
+                    if not os.path.exists(keyfile_mnt):
+                        logger.info(f"Generating LUKS keyfile for {luks_name} at {keyfile_rel}")
+                        with open(keyfile_mnt, "wb") as kf:
+                            kf.write(os.urandom(64))
+                        os.chmod(keyfile_mnt, 0o400)
+                        logger.info(f"Enrolling keyfile onto {device} (enter passphrase for {luks_name})")
+                        run(f"cryptsetup luksAddKey {shlex.quote(device)} {shlex.quote(keyfile_mnt)}")
+                    crypttab_key = keyfile_rel
+                else:
+                    crypttab_key = "none"
+
+                crypttab_path = "/mnt/etc/crypttab"
+                existing_crypttab = ""
+                if os.path.exists(crypttab_path):
+                    with open(crypttab_path, "r", encoding="utf-8") as cf:
+                        existing_crypttab = cf.read()
+
+                if not re.search(rf"^{re.escape(luks_name)}\s", existing_crypttab, re.MULTILINE):
+                    target_spec = f"UUID={dev_uuid}" if dev_uuid else device
+                    with open(crypttab_path, "a", encoding="utf-8") as cf:
+                        cf.write(f"{luks_name}  {target_spec}  {crypttab_key}  luks,discard\n")
+                    logger.info(f"Added {luks_name} to /etc/crypttab")
+
+                dev_spec = f"/dev/mapper/{luks_name}"
+            elif dev_uuid:
+                dev_spec = f"UUID={dev_uuid}"
             else:
                 logger.warning(f"Could not resolve UUID for {device}, falling back to path")
                 dev_spec = device

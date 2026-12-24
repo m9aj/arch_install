@@ -7,7 +7,9 @@ disk:
   root_part: -part3
 
 root:
-  mode: reuse
+  mode: format
+  encryption: true
+  luks_name: cryptroot
   subvolumes:
     - name: "@pkg"
       reuse: yes
@@ -16,6 +18,9 @@ root:
     - name: "@tailscale"
       mount: /var/lib/tailscale
       reuse: yes
+    - name: "@cryptkeys"
+      mount: /etc/cryptkeys
+      reuse: yes
 
 additional_mounts:
   - name: data
@@ -23,6 +28,8 @@ additional_mounts:
     type: ssd
     part: -part2
     mountpoint: /mnt/data
+    encryption: true
+    luks_name: cryptdata
 
 system:
   hostname: Io
@@ -91,6 +98,11 @@ features:
 
   ananicy:
     enabled: true
+
+  secureboot:
+    enabled: true
+    config:
+      tpm2_unlock: true
 
 network:
   hosts:
