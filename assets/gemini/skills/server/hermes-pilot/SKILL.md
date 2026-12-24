@@ -34,7 +34,7 @@ Hermes never gets direct Podman socket or host SSH access. Instead, a host-side 
 - **Script:** `~/.local/bin/hermes-health-collector.py`
 - **Systemd Units:** `~/.config/systemd/user/hermes-health-collector.service` & `.timer`
 - **Output:** `/mnt/containers/data/hermes-health/latest.json` (mounted at `/opt/health/latest.json` inside `hermes`)
-- **Collected Data:** Failed `systemctl --user` units, `podman ps -a` states, disk usage (`/`, `/mnt/containers`, `/mnt/Data`, `/mnt/Valkyrie` — alert `>= 85%`), memory/load, Scrutiny SMART (`http://127.0.0.1:8082/api/summary`), 24h `journalctl --user -p err`, and `~/.local/state/podman-server/update.log` tail.
+- **Collected Data:** Failed `systemctl --user` units, `podman ps -a` states, disk usage (`/`, `/mnt/containers`, `/mnt/data`, `/mnt/Valkyrie` — alert `>= 85%`), memory/load, Scrutiny SMART (`http://127.0.0.1:8082/api/summary`), 24h `journalctl --user -p err`, and `~/.local/state/podman-server/update.log` tail.
 
 ---
 

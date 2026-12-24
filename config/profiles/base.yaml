@@ -184,8 +184,8 @@ features:
   snapper:
     enabled: false
     config:
-      target: /mnt/Data                 # Subvolume to snapshot
-      name: Data                        # Snapper config name
+      target: /mnt/data                 # Subvolume to snapshot
+      name: data                        # Snapper config name
       timeline_limit_hourly: 5
       timeline_limit_daily: 7
 
@@ -231,7 +231,7 @@ network:
 postconfig:
   user_dirs:
     enabled: true
-    parent: /mnt/Data
+    parent: /mnt/data
     folders:
       - Projects
       - Desktop
@@ -244,11 +244,11 @@ postconfig:
 
   dotfiles:
     enabled: true
-    source_dir: /mnt/Data/Config/dotfiles
+    source_dir: /mnt/data/Config/dotfiles
 
   bluetooth:
     enabled: false
-    source: /mnt/Data/Config/bluetooth
+    source: /mnt/data/Config/bluetooth
 
   gnome:
     gsettings:
@@ -265,7 +265,7 @@ postconfig:
       enabled: false
       profiles:
         - name: framework_2.8k
-          file: /mnt/Data/Config/fw13_28k.icm
+          file: /mnt/data/Config/fw13_28k.icm
 
     theme:
       cursor:

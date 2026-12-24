@@ -15,8 +15,8 @@ SERVICES = ["snapper-timeline.timer", "snapper-cleanup.timer"]
 
 def configure(config, feature):
     cfg = feature.get("config", {})
-    target = cfg.get("target", "/mnt/Data")
-    name = cfg.get("name", "Data")
+    target = cfg.get("target", "/mnt/data")
+    name = cfg.get("name", "data")
 
     if not os.path.exists(target):
         logger.warning(f"[snapper] Target directory/mount '{target}' does not exist, skipping snapper setup")

@@ -19,7 +19,7 @@ additional_mounts:
     disk_by_id: nvme-SAMSUNG_MZVLB256HBHQ-000L2_S4DXNF1MC92121
     type: ssd
     part: -part2
-    mountpoint: /mnt/Data
+    mountpoint: /mnt/data
 
 system:
   hostname: Titan
