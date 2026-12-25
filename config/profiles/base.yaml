@@ -301,6 +301,7 @@ postconfig:
         - citrix-workspace
         - micro
         - kitty
+        - ikhal
         - btop
         - cmake-gui
         - qt6ct
